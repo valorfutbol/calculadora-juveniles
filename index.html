@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Calculadora Valor Juveniles V7.3</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+  .container {
+      max-width: 760px;
+      margin: 30px auto;
+      padding: 24px 28px;
+      background-color: #ffffff;
+      border-radius: 10px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+      font-family: system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      color: #222;
+  }
+  .container h1 {
+      font-size: 24px;
+      margin: 0 0 8px 0;
+      color: #0b3b7a;
+  }
+  .container h2 {
+      font-size: 18px;
+      margin: 20px 0 10px;
+      color: #0b3b7a;
+  }
+  .container p {
+      margin: 0 0 10px 0;
+      font-size: 14px;
+      color: #555;
+  }
+  .input-group { margin-bottom: 12px; }
+  .input-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #333;
+  }
+  .input-group input,
+  .input-group select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #ccd3e0;
+      border-radius: 6px;
+      font-size: 14px;
+      box-sizing: border-box;
+  }
+  .input-group input:focus,
+  .input-group select:focus {
+      outline: none;
+      border-color: #0b7ad1;
+      box-shadow: 0 0 0 1px rgba(11,122,209,0.2);
+  }
+  .btn-calculate,
+  .btn-informe {
+      display: inline-block;
+      margin-top: 14px;
+      padding: 9px 18px;
+      border-radius: 6px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+  }
+  .btn-calculate {
+      background-color: #0b7ad1;
+      color: #fff;
+  }
+  .btn-calculate:hover { background-color: #095fa4; }
+  .btn-informe {
+      background-color: #f1f3f6;
+      color: #333;
+      margin-left: 6px;
+  }
+  .btn-informe:disabled {
+      opacity: 0.6;
+      cursor: default;
+  }
+  .resultado-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 8px;
+      background-color: #f5f8ff;
+      border: 1px solid #d1ddff;
+      font-size: 14px;
+      color: #0b3b7a;
+  }
+  .footer {
+      margin-top: 18px;
+      font-size: 11px;
+      color: #888;
+      text-align: center;
+  }
+  </style>
+</head>
+<body>
+<div class="container">
+    <h1>Calculadora de Valor de Mercado V7.3 (Juveniles)</h1>
+    <p>Introduce las estadísticas del jugador para que el modelo genere la valoración interna.</p>
+
+    <form id="valor-form">
+        <div class="input-group">
+            <label for="nombre">Nombre del Jugador:</label>
+            <input type="text" id="nombre" name="nombre" required>
+        </div>
+
+        <div class="input-group">
+            <label for="edad">Edad:</label>
+            <input type="number" id="edad" name="edad" required min="15" max="45">
+        </div>
+
+        <div class="input-group">
+            <label for="posicion">Posición Principal:</label>
+            <select id="posicion" name="posicion" required>
+                <option value="" disabled selected>Selecciona Posición</option>
+                <option value="Delantero">Delantero</option>
+                <option value="Mediocentro">Mediocentro</option>
+                <option value="Defensa">Defensa</option>
+                <option value="Portero" disabled>Portero (No implementado)</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label for="liga">Liga / Nivel de Competición:</label>
+            <select id="liga" name="liga" required>
+                <option value="" disabled selected>Selecciona Liga Juvenil</option>
+                <option value="División de Honor">División de Honor (Juvenil 1ª)</option>
+                <option value="Liga Nacional">Liga Nacional (Juvenil 2ª)</option>
+                <option value="Liga Preferente">Liga Preferente (Juvenil 3ª)</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label for="ano_juvenil">Año Juvenil (1º, 2º o 3º):</label>
+            <select id="ano_juvenil" name="ano_juvenil" required>
+                <option value="" disabled selected>Selecciona Año</option>
+                <option value="1">1er Año</option>
+                <option value="2">2º Año</option>
+                <option value="3">3er Año</option>
+            </select>
+            <small style="color:#999;">Obligatorio para el algoritmo juvenil.</small>
+        </div>
+
+        <h2>Estadísticas del Jugador</h2>
+        <div class="input-group">
+            <label for="apps">Partidos Jugados (Apps):</label>
+            <input type="number" id="apps" name="apps" value="0" min="0">
+        </div>
+
+        <div class="input-group">
+            <label for="minutos">Minutos Jugados:</label>
+            <input type="number" id="minutos" name="minutos" value="0" min="0">
+        </div>
+
+        <div class="input-group">
+            <label for="goles">Goles:</label>
+            <input type="number" id="goles" name="goles" value="0" min="0">
+        </div>
+
+        <div class="input-group">
+            <label for="asistencias">Asistencias:</label>
+            <input type="number" id="asistencias" name="asistencias" value="0" min="0">
+        </div>
+
+        <h2>Estadísticas Avanzadas (xG/xA/KP por 90 min)</h2>
+        <div class="input-group">
+            <label for="xg90">xG por 90 min:</label>
+            <input type="number" step="0.001" id="xg90" name="xg90" value="0.000" min="0">
+        </div>
+
+        <div class="input-group">
+            <label for="xa90">xA por 90 min:</label>
+            <input type="number" step="0.001" id="xa90" name="xa90" value="0.000" min="0">
+        </div>
+
+        <div class="input-group">
+            <label for="kp90">Pases Clave por 90 min (KP90):</label>
+            <input type="number" step="0.001" id="kp90" name="kp90" value="0.000" min="0">
+        </div>
+
+        <button type="submit" class="btn-calculate">Calcular análisis</button>
+    </form>
+
+    <div id="resultado" class="resultado-box">
+        El modelo generará un análisis interno cuando completes los datos y pulses "Calcular análisis".
+    </div>
+
+    <button id="btn-informe" disabled class="btn-informe">Generar Informe PDF</button>
+
+    <p class="footer">
+        Modelo estadístico desarrollado por ValorJugadores.com<br>
+        Los datos obtenidos son orientativos; si quieres un informe más real puedes escribirnos a 
+        <a href="mailto:info@valorfutbol.com">info@valorfutbol.com</a>.
+    </p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
+// === CONSTANTES JUVENILES ===
+const VALOR_BASE_JUVENIL = 0.5;
+const PESO_RENDIMIENTO_JUV = 0.4;
+const PESO_MINUTOS_JUV = 0.0035;
+const PESO_APPS_JUV = 0.7;
+const BONO_POTENCIAL_EDAD_16_17 = 2.0; 
+const BONO_POTENCIAL_EDAD_18_19 = 1.0; 
+
+const MULTIPLICADORES_NIVEL = {
+    'División de Honor': 1.5,
+    'Liga Nacional': 1.2,
+    'Liga Preferente': 1.0,
+};
+
+const BONO_ANO_JUVENIL = {
+    'División de Honor': { '1': 2.5, '2': 1.5, '3': 0.5 },
+    'Liga Nacional':     { '1': 1.0, '2': 0.5, '3': 0.2 },
+    'Liga Preferente':   { '1': 0.5, '2': 0.2, '3': 0.1 }
+};
+
+const VALOR_BASE_SENIOR = 10.0; 
+const PESOS_SENIOR = { 'Portero': { PESO_EDAD: 0 } };
+
+// === FORMATO VALOR (M€ -> €) ===
+function formatValueToEuros(valueInMillions) {
+    const valueInEuros = Math.round(valueInMillions * 1000000); 
+    const formatter = new Intl.NumberFormat('es-ES', {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0,
+    });
+    return `${formatter.format(valueInEuros)} €`;
+}
+
+// === LÓGICA PRINCIPAL ===
+function esJuvenil(liga) {
+    return Object.keys(MULTIPLICADORES_NIVEL).includes(liga);
+}
+
+function calcularValor(stats) {
+    if (esJuvenil(stats.liga)) {
+        if (!stats.ano_juvenil || !['1', '2', '3'].includes(stats.ano_juvenil)) {
+            throw new Error("El campo 'Año Juvenil' es obligatorio y debe ser 1, 2 o 3.");
+        }
+        return calcularValorJuvenil(stats);
+    } else {
+        return calcularValorSenior(stats);
+    }
+}
+
+function calcularValorJuvenil(stats) {
+    let valor = VALOR_BASE_JUVENIL;
+    let detalle = `<strong>DETALLE DEL CÁLCULO PARA ${stats.nombre.toUpperCase()} (JUVENIL V7.3):</strong>\n\n`;
+    
+    let bonoPotencialEdad = 0;
+    if (stats.edad <= 17) bonoPotencialEdad = BONO_POTENCIAL_EDAD_16_17;
+    else if (stats.edad <= 19) bonoPotencialEdad = BONO_POTENCIAL_EDAD_18_19;
+    valor += bonoPotencialEdad;
+    detalle += `BONO POTENCIAL BÁSICO (${stats.edad} Años): +${bonoPotencialEdad.toFixed(3)} M€\n`;
+
+    let bonoNivelAno = 0;
+    if (BONO_ANO_JUVENIL[stats.liga] && BONO_ANO_JUVENIL[stats.liga][stats.ano_juvenil]) {
+        bonoNivelAno = BONO_ANO_JUVENIL[stats.liga][stats.ano_juvenil];
+    }
+    valor += bonoNivelAno;
+    detalle += `BONO NIVEL/AÑO (${stats.liga}, ${stats.ano_juvenil}º Año): +${bonoNivelAno.toFixed(3)} M€\n`;
+    
+    const contribucionDurabilidad = (stats.minutos * PESO_MINUTOS_JUV) + (stats.apps * PESO_APPS_JUV);
+    valor += contribucionDurabilidad;
+    detalle += `PARTICIPACIÓN (Min/Apps): +${contribucionDurabilidad.toFixed(3)} M€\n`;
+    
+    const rendimientoAvanzado = (stats.xg90 * 15.0 * PESO_RENDIMIENTO_JUV) + (stats.xa90 * 10.0 * PESO_RENDIMIENTO_JUV);
+    const rendimientoDirecto = ((stats.goles * 0.5) + (stats.asistencias * 0.3)) * PESO_RENDIMIENTO_JUV;
+    valor += rendimientoAvanzado + rendimientoDirecto;
+    detalle += `RENDIMIENTO (xG/xA/Goles/Asist.): +${(rendimientoAvanzado + rendimientoDirecto).toFixed(3)} M€\n`;
+
+    const valorBaseNeto = valor;
+    detalle += `\nVALOR BASE NETO (Potencial y Estadísticas): ${valorBaseNeto.toFixed(3)} M€\n`;
+    detalle += `-------------------------------------------\n`;
+
+    const factorNivel = MULTIPLICADORES_NIVEL[stats.liga] || 1.0;
+    valor *= factorNivel;
+    detalle += `MULTIPLICADOR DE NIVEL (${stats.liga}): x${factorNivel}\n`;
+    
+    const valorFinal = Math.max(VALOR_BASE_JUVENIL, valor);
+    detalle += `-------------------------------------------\n`;
+    detalle += `VALOR NETO TOTAL ESTIMADO: ${valorFinal.toFixed(3)} M€`;
+
+    return { valor: valorFinal.toFixed(3), detalle: detalle };
+}
+
+function calcularValorSenior(stats) {
+    let valor = VALOR_BASE_SENIOR;
+    let detalle = `<strong>DETALLE DEL CÁLCULO PARA ${stats.nombre.toUpperCase()} (SENIOR V7.3):</strong>\n\n`;
+    detalle += "ALGORITMO SENIOR NO IMPLEMENTADO PARA ESTA VERSIÓN. Se devuelve valor base.\n";
+    detalle += `-------------------------------------------\n`;
+    detalle += `VALOR NETO TOTAL ESTIMADO: ${valor.toFixed(3)} M€`;
+    return { valor: valor.toFixed(3), detalle: detalle };
+}
+
+// === INFORME PDF ===
+function generarInforme() {
+    const dataString = localStorage.getItem('informe_data');
+    if (!dataString) {
+        alert('No hay datos guardados. Calcula un jugador primero.');
+        return;
+    }
+
+    const data = JSON.parse(dataString);
+    const stats = data.stats;
+    const valor = data.valor;
+    const detalle = data.detalle;
+    
+    const now = new Date();
+    const dateTimeFormat = new Intl.DateTimeFormat('es-ES', { 
+        year: 'numeric', month: '2-digit', day: '2-digit', 
+        hour: '2-digit', minute: '2-digit', second: '2-digit', 
+        hour12: false 
+    }).format(now);
+    
+    const detalleFormateado = detalle.replace(/\n/g, '<br>');
+    
+    const content = `
+        <div style="padding: 10px 15px; font-family: Arial, sans-serif; background-color: #ffffff; color: #333333; width: 100%; margin-top: -15px;"> 
+            <div style="text-align: center; margin-bottom: 8px; border-bottom: 2px solid #004d99; padding-bottom: 5px;">
+                <p style="font-size: 10pt; color: #16a085; margin: 0;"><strong>WWW.VALORJUGADORES.COM</strong></p>
+                <h1 style="color: #333; font-size: 16pt; margin: 3px 0 0 0;">INFORME DE VALOR ACTUAL DEL JUGADOR</h1>
+                <p style="font-size: 9pt; color: #666; margin: 3px 0 0 0;">Generado el: <strong>${dateTimeFormat}</strong></p>
+            </div>
+
+            <h2 style="font-size: 14pt; color: #333; border-left: 4px solid #ffcc00; padding-left: 8px; margin-top: 10px;">
+                Jugador: ${stats.nombre.toUpperCase()}
+            </h2>
+            <p style="font-size: 10pt; color: #666; margin: 0 0 10px 0; padding-left: 12px;">
+                Liga: ${stats.liga} | Posición: ${stats.posicion} 
+                ${stats.ano_juvenil ? '| Año Juvenil: ' + stats.ano_juvenil + 'º' : ''}
+            </p>
+            
+            <div style="background-color: #004d99; color: white; padding: 12px; border-radius: 5px; text-align: center; margin-top: 10px; margin-bottom: 12px;">
+                <p style="font-size: 12pt; margin: 0; font-weight: normal; line-height: 1.2;">VALOR DE MERCADO ESTIMADO:</p>
+                <span style="display: block; font-size: 30pt; color: #ffcc00; margin-top: 3px; font-weight: bold; line-height: 1;">${valor}</span>
+            </div>
+
+            <h3 style="color: #333; margin-top: 20px; border-bottom: 1px solid #ccc; padding-bottom: 5px;">
+                Análisis Detallado del Modelo Estadístico V7.3
+            </h3>
+            <pre style="background: #f8f8f8; padding: 12px; border: 1px solid #e0e0e0; white-space: pre-wrap; font-family: Consolas, monospace; font-size: 9pt; border-radius: 4px;">${detalleFormateado}</pre>
+            
+            <p style="margin-top: 25px; font-size: 8pt; color: #999; text-align: center;">
+                Modelo Propiedad de ValorJugadores.com
+            </p>
+        </div>
+    `;
+
+    const opt = {
+        margin: [0.01, 0.2, 0.1, 0.2],
+        filename: `${stats.nombre.replace(/\s/g, '_')}_Valor_Actual.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: 'avoid-all' }
+    };
+
+    html2pdf().set(opt).from(content).save();
+}
+
+// === EVENTOS ===
+document.getElementById('valor-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const stats = {
+        nombre: document.getElementById('nombre').value,
+        liga: document.getElementById('liga').value,
+        posicion: document.getElementById('posicion').value,
+        edad: parseInt(document.getElementById('edad').value) || 0, 
+        apps: parseInt(document.getElementById('apps').value) || 0,
+        minutos: parseInt(document.getElementById('minutos').value) || 0,
+        goles: parseInt(document.getElementById('goles').value) || 0,
+        asistencias: parseInt(document.getElementById('asistencias').value) || 0,
+        xg90: parseFloat(document.getElementById('xg90').value) || 0.0,
+        xa90: parseFloat(document.getElementById('xa90').value) || 0.0,
+        kp90: parseFloat(document.getElementById('kp90').value) || 0.0,
+        ano_juvenil: document.getElementById('ano_juvenil').value,
+    };
+    
+    try {
+        const resultado = calcularValor(stats); 
+        const valorDisplay = formatValueToEuros(parseFloat(resultado.valor));
+
+        const informeData = {
+            stats: stats,
+            valor: valorDisplay,
+            detalle: resultado.detalle
+        };
+
+        document.getElementById('resultado').innerHTML = `
+            <strong>ANÁLISIS COMPLETADO</strong><br>
+            El modelo ha generado la valoración interna del jugador.<br>
+            Para ver el valor exacto y descargar el informe PDF, pulse el botón a continuación.<br>
+        `;
+
+        localStorage.setItem('informe_data', JSON.stringify(informeData));
+
+        document.getElementById('btn-informe').outerHTML = `
+            <a href="https://buy.stripe.com/fZu9AN0xybEK8OUgxdebu00" 
+               id="btn-informe-pago"
+               class="btn-informe"
+               style="text-decoration:none;">
+               Pagar y Descargar Informe PDF (9,99&nbsp;€)
+            </a>
+        `;
+
+    } catch (error) {
+        alert("Error en el cálculo: " + error.message);
+        document.getElementById('resultado').innerHTML =
+            `Se produjo un error en el cálculo. Revisa los datos e inténtalo de nuevo.`;
+    }
+});
+
+document.getElementById('btn-informe').addEventListener('click', function() {
+    generarInforme();
+});
+</script>
+</body>
+</html>
